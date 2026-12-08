@@ -25,6 +25,8 @@ module.exports = function(config) {
 
     // list of files to exclude
     exclude: [
+      // Node の http モジュールでモックサーバーを立てるため、ブラウザでは実行しない（Jest 側で実行）
+      'spec/file.test.ts'
     ],
 
 
