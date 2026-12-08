@@ -6890,7 +6890,7 @@ var AppPot = /** @class */ (function () {
         return this._localDb;
     };
     AppPot.prototype.getBuildDate = function () {
-        return 1796716153 || 0;
+        return 1796716432 || 0;
     };
     AppPot.prototype.getVersion = function () {
         return ["2","3","35"].join('.') || "unknown";
