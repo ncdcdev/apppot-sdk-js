@@ -82,6 +82,11 @@ export class Ajax {
     return this.setToken(agent);
   }
 
+  // Node 実行時かどうか（ブラウザ版の superagent は buffer() を未サポートのため判定に使う）
+  static isNodeRuntime(){
+    return typeof process !== 'undefined' && !!(process.versions && process.versions.node);
+  }
+
   static end(resolve, reject, success?: (obj) => void, failed?: (obj) => void ){
     return function(err, res){
       if(err){
@@ -93,7 +98,9 @@ export class Ajax {
         }
       }else{
         if(res.type.match('octet-stream')){
-          resolve(res.text);
+          // Node では buffer(true) 指定時に res.body へ Buffer が入る。text は undefined になる
+          const isBuffer = typeof Buffer !== 'undefined' && Buffer.isBuffer(res.body);
+          resolve(isBuffer ? res.body : res.text);
           return;
         }
         const obj = JSON.parse(res.text);
