@@ -41,9 +41,13 @@ export function getFileClass(appPot:AppPot){
     static get(filename: string, progress){
       const prog = progress ? progress : ()=>{};
       return new Promise((resolve, reject)=>{
-        appPot.getAjax().get(`files/${filename}`)
-        .query(`userToken=${appPot.getAuthInfo().getToken()}`)
-        .on('progress', prog)
+        let req = appPot.getAjax().get(`files/${filename}`)
+        .query(`userToken=${appPot.getAuthInfo().getToken()}`);
+        // Node 版ではバイナリ応答を Buffer で受け取るために buffer(true) が必要
+        if(Ajax.isNodeRuntime()){
+          req = req.buffer(true);
+        }
+        req.on('progress', prog)
         .end(Ajax.end((res)=>{
           resolve(res);
         }, reject))

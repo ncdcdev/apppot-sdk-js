@@ -6750,6 +6750,10 @@ var Ajax = /** @class */ (function () {
         }
         return this.setToken(agent);
     };
+    // Node 実行時かどうか（ブラウザ版の superagent は buffer() を未サポートのため判定に使う）
+    Ajax.isNodeRuntime = function () {
+        return typeof process !== 'undefined' && !!(process.versions && process.versions.node);
+    };
     Ajax.end = function (resolve, reject, success, failed) {
         return function (err, res) {
             if (err) {
@@ -6763,7 +6767,9 @@ var Ajax = /** @class */ (function () {
             }
             else {
                 if (res.type.match('octet-stream')) {
-                    resolve(res.text);
+                    // Node では buffer(true) 指定時に res.body へ Buffer が入る。text は undefined になる
+                    var isBuffer = typeof Buffer !== 'undefined' && Buffer.isBuffer(res.body);
+                    resolve(isBuffer ? res.body : res.text);
                     return;
                 }
                 var obj = JSON.parse(res.text);
@@ -7264,9 +7270,13 @@ function getFileClass(appPot) {
         File.get = function (filename, progress) {
             var prog = progress ? progress : function () { };
             return new Promise(function (resolve, reject) {
-                appPot.getAjax().get("files/" + filename)
-                    .query("userToken=" + appPot.getAuthInfo().getToken())
-                    .on('progress', prog)
+                var req = appPot.getAjax().get("files/" + filename)
+                    .query("userToken=" + appPot.getAuthInfo().getToken());
+                // Node 版ではバイナリ応答を Buffer で受け取るために buffer(true) が必要
+                if (ajax_1.Ajax.isNodeRuntime()) {
+                    req = req.buffer(true);
+                }
+                req.on('progress', prog)
                     .end(ajax_1.Ajax.end(function (res) {
                     resolve(res);
                 }, reject));
@@ -9509,7 +9519,7 @@ var AppPot = /** @class */ (function () {
         return this._localDb;
     };
     AppPot.prototype.getBuildDate = function () {
-        return 1796717187 || 0;
+        return 1796717941 || 0;
     };
     AppPot.prototype.getVersion = function () {
         return ["2","3","35"].join('.') || "unknown";
